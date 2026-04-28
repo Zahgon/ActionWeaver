@@ -53,7 +53,7 @@ class Tools:
 
     @staticmethod
     def from_action_to_json(action: Action):
-        return {"type": "function", "function": action.get_function_details()}
+        pass
 
     def to_arguments(self):
         return {
@@ -62,4 +62,4 @@ class Tools:
         }
 
     def __bool__(self):
-        return bool(self.tools)
+        pass

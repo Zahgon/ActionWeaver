@@ -12,11 +12,7 @@ def create_pydantic_model_from_function(
     override_params=None,  # override_params: Optional dictionary of parameters to override kwarg and non-kwarg of decorated method.
 ):
 
-    return create_pydantic_model_from_func(
-        function.__name__.title(),
-        function,
-        override_params=override_params,
-    )
+    pass
 
 
 def action(
@@ -33,23 +29,6 @@ def action(
     _logger = logger
 
     def create_action(function):
-        return Action(
-            name=name,
-            function=function,
-            pydantic_model=(
-                pydantic_model
-                if pydantic_model
-                else create_pydantic_model_from_func(
-                    function.__name__.title(),
-                    function,
-                )
-            ),
-            stop=stop,
-            decorators=decorators,
-            description=description,
-            logger=_logger,
-            logging_metadata=logging_metadata,
-            logging_level=logging_level,
-        )
+        pass
 
     return create_action

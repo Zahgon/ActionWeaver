@@ -13,12 +13,7 @@ class Place(BaseModel):
 
 class Folium:
     def verify_lib_installed(self):
-        try:
-            import folium
-        except ImportError:
-            raise ImportError(
-                "`folium` package not found, please run `pip install folium`"
-            )
+        pass
 
     @action(name="ShowMap")
     def show_map(self, places: List[Place]) -> str:
@@ -30,23 +25,4 @@ class Folium:
 
         This method requires `folium` installed
         """
-        self.verify_lib_installed()
-
-        import folium
-
-        # Calculate the center of all places
-        avg_lat = sum(place["lat"] for place in places) / len(places)
-        avg_lng = sum(place["lng"] for place in places) / len(places)
-
-        # Create a folium Map centered at the average latitude and longitude
-        m = folium.Map(location=[avg_lat, avg_lng])
-
-        # Add markers for each place
-        for place in places:
-            folium.Marker(
-                [place["lat"], place["lng"]], tooltip=place["description"]
-            ).add_to(m)
-
-        # Display the map
-        display(m)
-        return "Map has been displayed"
+        pass

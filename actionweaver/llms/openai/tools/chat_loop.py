@@ -30,10 +30,7 @@ class FunctionCallingLoopException(Exception):
 
     def __str__(self):
         # Customize the string representation to include extra_info
-        extra_info_str = ", ".join(
-            f"{key}: {value}" for key, value in self.extra_info.items()
-        )
-        return f"{super().__str__()} | Additional Info: [{extra_info_str}]"
+        pass
 
 
 def invoke_tool(
@@ -186,113 +183,7 @@ def validate_orch(orch):
 
 
 def create_chat_loop(original_create_method):
-    def wrapper_for_logging(
-        *args,
-        logger: Optional[logging.Logger] = None,
-        logging_name: Optional[str] = None,
-        logging_metadata: Optional[dict] = None,
-        logging_level=logging.INFO,
-        exception_handler: ExceptionHandler = None,
-        **kwargs,
-    ):
-        DEFAULT_LOGGING_NAME = "actionweaver_initial_chat_completion"
-
-        def new_create(
-            actions: List[Action] = [],
-            orch=None,
-            token_usage_tracker=None,
-            *args,
-            **kwargs,
-        ):
-            validate_orch(orch)
-
-            chat_completion_create_method = original_create_method
-            if logger:
-                chat_completion_create_method = traceable(
-                    name=(logging_name or DEFAULT_LOGGING_NAME)
-                    + ".chat.completions.create",
-                    logger=logger,
-                    metadata=logging_metadata,
-                    level=logging_level,
-                )(original_create_method)
-
-            if token_usage_tracker is None:
-                token_usage_tracker = TokenUsageTracker()
-
-            argument_check(*args, **kwargs)
-
-            messages = kwargs.get("messages")
-            model = kwargs.get("model")
-
-            action_handler, orch = build_orch(actions, orch)
-
-            tools = Tools.from_expr(orch[DEFAULT_ACTION_SCOPE])
-            chat_loop_action = la.Unknown
-
-            while True:
-
-                try:
-                    if bool(tools):
-                        tools_argument = tools.to_arguments()
-                        api_response = chat_completion_create_method(
-                            *args,
-                            **kwargs,
-                            **tools_argument,
-                        )
-                    else:
-                        api_response = chat_completion_create_method(
-                            *args,
-                            **kwargs,
-                        )
-
-                    chat_loop_action = handle_response(
-                        api_response,
-                        token_usage_tracker,
-                        messages,
-                        model,
-                        tools,
-                        orch,
-                        action_handler,
-                        logger,
-                    )
-                except Exception as e:
-                    if exception_handler:
-                        chat_loop_action = exception_handler.handle_exception(
-                            e,
-                            ChatLoopInfo(
-                                context={
-                                    "response": api_response,
-                                    "tools": tools,
-                                    "messages": messages,
-                                    "model": model,
-                                    "orch": orch,
-                                }
-                            ),
-                        )
-
-                    else:
-                        raise e
-
-                if isinstance(chat_loop_action, la.ReturnRightAway):
-                    return chat_loop_action.content
-                elif isinstance(chat_loop_action, la.Continue):
-                    tools = chat_loop_action.functions
-                else:
-                    raise FunctionCallingLoopException(
-                        f"Unsupported chat loop action: {chat_loop_action}"
-                    )
-
-        if logger:
-            return traceable(
-                name=logging_name or DEFAULT_LOGGING_NAME,
-                logger=logger,
-                metadata=logging_metadata,
-                level=logging_level,
-            )(new_create)(*args, **kwargs)
-        else:
-            return new_create(*args, **kwargs)
-
-    return wrapper_for_logging
+    pass
 
 
 def argument_check(

@@ -12,8 +12,7 @@ class TokenUsageTracker:
         self.budget = budget
 
     def clear(self):
-        self.tracker = collections.Counter()
-        return self
+        pass
 
     def track_usage(self, usage: Dict):
         self.tracker = self.tracker + collections.Counter(usage)

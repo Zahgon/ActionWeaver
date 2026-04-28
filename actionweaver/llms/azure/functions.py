@@ -47,4 +47,4 @@ class Functions:
         }
 
     def __bool__(self):
-        return bool(self.functions)
+        pass

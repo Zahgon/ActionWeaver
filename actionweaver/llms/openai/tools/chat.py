@@ -28,10 +28,7 @@ class OpenAIChatCompletionException(Exception):
 
     def __str__(self):
         # Customize the string representation to include extra_info
-        extra_info_str = ", ".join(
-            f"{key}: {value}" for key, value in self.extra_info.items()
-        )
-        return f"{super().__str__()} | Additional Info: [{extra_info_str}]"
+        pass
 
 
 class OpenAIChatCompletion:
@@ -186,19 +183,7 @@ class OpenAIChatCompletion:
         *args,
         **kwargs,
     ):
-        if "model" not in kwargs:
-            kwargs["model"] = self.model
-
-        return OpenAIChatCompletion.wrap_chat_completion_create(
-            self.client.chat.completions.create
-        )(
-            actions=actions,
-            orch=orch,
-            logger=self.logger,
-            token_usage_tracker=self.token_usage_tracker,
-            *args,
-            **kwargs,
-        )
+        pass
 
     @staticmethod
     def validate_orch(orch):
@@ -219,117 +204,7 @@ class OpenAIChatCompletion:
             logging_level=logging.INFO,
             **kwargs,
         ):
-            DEFAULT_LOGGING_NAME = "actionweaver_initial_chat_completion"
-
-            def new_create(
-                actions: List[Action] = [],
-                orch=None,
-                token_usage_tracker=None,
-                *args,
-                **kwargs,
-            ):
-                OpenAIChatCompletion.validate_orch(orch)
-
-                chat_completion_create_method = original_create_method
-                if logger:
-                    chat_completion_create_method = traceable(
-                        name=(logging_name or DEFAULT_LOGGING_NAME)
-                        + ".chat.completions.create",
-                        logger=logger,
-                        metadata=logging_metadata,
-                        level=logging_level,
-                    )(original_create_method)
-
-                if token_usage_tracker is None:
-                    token_usage_tracker = TokenUsageTracker()
-
-                messages = kwargs.get("messages")
-                if messages is None:
-                    raise OpenAIChatCompletionException(
-                        "messages keyword argument is required for chat completion"
-                    )
-                model = kwargs.get("model")
-                if model is None:
-                    raise OpenAIChatCompletionException(
-                        "model keyword argument is required for chat completion"
-                    )
-
-                action_handler, orch = OpenAIChatCompletion.build_orch(actions, orch)
-                response = None
-
-                tools = Tools.from_expr(orch[DEFAULT_ACTION_SCOPE])
-
-                while True:
-                    tools_argument = tools.to_arguments()
-                    if tools_argument["tools"]:
-                        api_response = chat_completion_create_method(
-                            *args,
-                            **kwargs,
-                            **tools_argument,
-                        )
-                    else:
-                        api_response = chat_completion_create_method(
-                            *args,
-                            **kwargs,
-                        )
-
-                    # logic to handle streaming API response
-                    if isinstance(api_response, Stream):
-                        api_response = OpenAIChatCompletion._handle_stream_response(
-                            api_response
-                        )
-
-                        if isinstance(api_response, itertools._tee):
-                            # if it's a tee object, return right away
-                            return api_response
-                    else:
-                        token_usage_tracker.track_usage(api_response.usage)
-
-                    choice = api_response.choices[0]
-                    message = choice.message
-
-                    if message.tool_calls:
-                        tools, (stop, resp) = OpenAIChatCompletion._invoke_tool(
-                            messages,
-                            model,
-                            message,
-                            message.tool_calls,
-                            tools,
-                            orch,
-                            action_handler,
-                        )
-                        if stop:
-                            return resp
-                    elif message.content is not None:
-                        response = api_response
-
-                        # ignore last message in the function loop
-                        # messages += [{"role": "assistant", "content": message["content"]}]
-                        if choice.finish_reason == "stop":
-                            """
-                            Stop Reasons:
-
-                            - Occurs when the API returns a message that is complete or is concluded by one of the stop sequences defined via the 'stop' parameter.
-
-                            See https://platform.openai.com/docs/guides/gpt/chat-completions-api for details.
-                            """
-
-                            break
-                    else:
-                        raise OpenAIChatCompletionException(
-                            f"Unsupported response from OpenAI api: {api_response}"
-                        )
-                return response
-
-            if logger:
-                return traceable(
-                    name=logging_name or DEFAULT_LOGGING_NAME,
-                    logger=logger,
-                    metadata=logging_metadata,
-                    level=logging_level,
-                )(new_create)(*args, **kwargs)
-            else:
-                return new_create(*args, **kwargs)
+            pass
 
         return wrapper_for_logging
 

@@ -11,7 +11,7 @@ _PARENT_RUN_ID = contextvars.ContextVar("_PARENT_RUN_ID", default=None)
 
 
 def get_parent_run_id():
-    return _PARENT_RUN_ID.get()
+    pass
 
 
 def _get_inputs(
@@ -45,56 +45,6 @@ def traceable(
 
     def decorator(func: Callable):
         @functools.wraps(func)
-        def wrapper(
-            *args: Any,
-            logging_extra: Optional[Dict] = None,
-            **kwargs: Any,
-        ) -> Any:
-            parent_run_id = _PARENT_RUN_ID.get()
-
-            run_id = uuid.uuid4()
-
-            logging_extra = logging_extra or {}
-            metadata = original_metadata.copy()
-            metadata.update(logging_extra)
-
-            signature = inspect.signature(func)
-            inputs = _get_inputs(signature, *args, **kwargs)
-
-            _PARENT_RUN_ID.set(run_id)
-            try:
-                function_result = func(*args, **kwargs)
-                logger.log(
-                    level,
-                    {
-                        "name": name,
-                        "inputs": inputs,
-                        "outputs": function_result,
-                        "parent_run_id": parent_run_id,
-                        "run_id": run_id,
-                        "timestamp": time.time(),
-                        **metadata,
-                    },
-                )
-            except Exception as e:
-                stacktrace = traceback.format_exc()
-                logger.log(
-                    level,
-                    {
-                        "name": name,
-                        "inputs": inputs,
-                        "error": stacktrace,
-                        "parent_run_id": parent_run_id,
-                        "run_id": run_id,
-                        "timestamp": time.time(),
-                        **metadata,
-                    },
-                )
-                raise e
-            finally:
-                _PARENT_RUN_ID.set(parent_run_id)
-            return function_result
-
-        return wrapper
+        pass
 
     return decorator
